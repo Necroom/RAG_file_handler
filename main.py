@@ -1,16 +1,31 @@
-# This is a sample Python script.
+import requests
+import json
+import os
+from dotenv import load_dotenv
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+load_dotenv()
+api_key=os.getenv("OPENROUTER_API_KEY")
 
+# First API call with reasoning
+response = requests.post(
+  url="https://openrouter.ai/api/v1/chat/completions",
+  headers={
+    "Authorization": f"Bearer {api_key}",
+    "Content-Type": "application/json"
+  },
+  data=json.dumps({
+    "model": "openrouter/hunter-alpha",
+    "messages": [
+        {
+          "role": "user",
+          "content": "How many r's are in the word 'strawberry'?"
+        }
+      ],
+    "reasoning": {"enabled": True}
+  })
+)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+# Extract the assistant message with reasoning_details
+print(response.json())
+# print(response.json()["choices"][0]["message"]["content"])
 
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
